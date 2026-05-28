@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>СИБУР · Глубокий анализ</title>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#1a7070;--teal2:#0d4f4f;--orange:#e8522a;
+  --bg:#f5f5f5;--white:#fff;--border:#e0e0e0;
+  --text:#1a1a1a;--text2:#555;--text3:#999;
+  --green:#2e9e6e;--gbg:#e8f7f0;
+  --yellow:#d4880a;--ybg:#fef3dc;
+  --red:#c83030;--rbg:#fde8e8;
+  --serif:'PT Serif',serif;--sans:'PT Sans',sans-serif;
+  --nav:64px;--hdr:58px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--text);font-family:var(--sans);height:100%;overflow:hidden;}
+.hdr{position:fixed;top:0;left:0;right:0;height:var(--hdr);background:var(--white);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;
+  justify-content:space-between;padding:0 18px;z-index:100;}
+.hw{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:2px;color:var(--teal);font-style:italic;}
+.ht{font-size:10px;color:var(--teal);margin-top:1px;}
+.hbtn{background:var(--orange);border:none;border-radius:8px;color:#fff;
+  font-family:var(--sans);font-weight:700;font-size:12px;padding:8px 14px;cursor:pointer;}
+.pages{position:fixed;top:var(--hdr);left:0;right:0;bottom:var(--nav);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.page{display:none;}
+.page.active{display:block;animation:pg .2s ease-out;}
+@keyframes pg{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:var(--white);
+  border-top:2px solid var(--border);display:flex;z-index:100;
+  padding-bottom:env(safe-area-inset-bottom,0);}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;background:none;border:none;color:var(--text3);font-family:var(--sans);
+  font-size:9px;font-weight:700;cursor:pointer;letter-spacing:.3px;text-transform:uppercase;}
+.nb.active{color:var(--teal);}
+/* FORM */
+.pad{padding:16px;}
+.ptitle{font-family:var(--serif);font-size:20px;font-weight:700;color:var(--teal2);margin-bottom:4px;}
+.psub{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:16px;}
+.fblock{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:18px;margin-bottom:12px;}
+.flabel{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:7px;display:block;}
+.finput,.fselect,.ftextarea{width:100%;background:var(--bg);border:1.5px solid var(--border);
+  border-radius:8px;padding:11px 13px;color:var(--text);font-family:var(--sans);font-size:14px;
+  outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.ftextarea{min-height:100px;resize:none;}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--teal);background:var(--white);}
+.fgroup{margin-bottom:14px;}
+.fgroup:last-child{margin-bottom:0;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.hgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.hbtn2{background:var(--bg);border:1.5px solid var(--border);border-radius:8px;
+  padding:10px 6px;text-align:center;cursor:pointer;transition:all .15s;}
+.hbtn2.sel{background:#e8f5f5;border-color:var(--teal);}
+.hlbl{font-size:9px;font-weight:700;color:var(--text2);text-transform:uppercase;line-height:1.3;margin-top:4px;}
+.hbtn2.sel .hlbl{color:var(--teal);}
+.btnmain{width:100%;padding:15px;background:var(--orange);border:none;border-radius:10px;
+  color:#fff;font-family:var(--serif);font-weight:700;font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;}
+.btnmain:active{transform:scale(.98);}
+.btnmain:disabled{background:var(--text3);cursor:not-allowed;transform:none;}
+/* LOADING */
+#ls{position:fixed;inset:0;background:var(--white);z-index:500;display:none;
+  flex-direction:column;align-items:center;overflow-y:auto;}
+#ls.show{display:flex;}
+.lstop{background:linear-gradient(135deg,var(--teal2),var(--teal));width:100%;
+  padding:28px 24px 24px;text-align:center;color:#fff;flex-shrink:0;}
+.lslogo{font-family:var(--serif);font-weight:700;font-size:22px;letter-spacing:2px;font-style:italic;margin-bottom:4px;}
+.lsname{font-family:var(--serif);font-size:14px;font-weight:700;line-height:1.3;margin-bottom:4px;opacity:.9;}
+.lsphase{font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.6;margin-bottom:20px;}
+.pbg{width:100%;height:6px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden;}
+.pfill{height:100%;background:var(--orange);border-radius:3px;transition:width .8s ease;width:0%;}
+.plbl{margin-top:8px;font-size:11px;opacity:.7;}
+.lschain{width:100%;padding:20px 16px;flex:1;}
+.ctitle{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--teal2);
+  margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.cstep{border-radius:10px;border:1.5px solid var(--border);margin-bottom:10px;overflow:hidden;transition:all .3s;}
+.cstep.waiting{background:var(--bg);}
+.cstep.running{background:#e8f5f5;border-color:var(--teal);}
+.cstep.done{background:var(--gbg);border-color:var(--green);}
+.cshead{display:flex;align-items:center;gap:10px;padding:12px 14px;}
+.csicon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;transition:background .3s;background:var(--border);}
+.cstep.running .csicon{background:var(--teal);}
+.cstep.done .csicon{background:var(--green);}
+.csname{font-size:13px;font-weight:700;color:var(--text3);margin-bottom:2px;transition:color .3s;}
+.cstep.running .csname{color:var(--teal);}
+.cstep.done .csname{color:var(--green);}
+.csdesc{font-size:11px;color:var(--text3);line-height:1.3;}
+.csresult{padding:0 14px 12px;font-size:12px;color:var(--text2);line-height:1.5;
+  display:none;border-top:1px solid var(--border);padding-top:10px;}
+.cstep.done .csresult{display:block;}
+/* REPORT */
+.rhero{background:linear-gradient(135deg,var(--teal2),var(--teal));padding:20px 18px;color:#fff;}
+.reyebrow{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:6px;}
+.rtitle{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.3;margin-bottom:8px;}
+.rmeta{font-size:11px;color:rgba(255,255,255,.55);}
+.rbody{padding:14px;}
+.srow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+.sc{background:var(--white);border-radius:10px;border:1px solid var(--border);padding:12px 8px;text-align:center;}
+.sclbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);margin-bottom:6px;}
+.scval{font-family:var(--serif);font-size:28px;font-weight:700;line-height:1;margin-bottom:4px;}
+.scbarbg{height:4px;background:var(--bg);border-radius:2px;overflow:hidden;margin-bottom:4px;}
+.scbar{height:100%;border-radius:2px;}
+.scword{font-size:9px;font-weight:700;}
+.priband{border-radius:10px;padding:14px;margin-bottom:12px;display:flex;align-items:flex-start;gap:12px;}
+.priicon{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.prilbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.prival{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1;margin-bottom:3px;}
+.pridesc{font-size:11px;line-height:1.4;}
+.rcard{background:var(--white);border-radius:10px;border:1px solid var(--border);padding:14px;margin-bottom:10px;}
+.rcardtitle{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--teal2);
+  margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.rcardbody{font-size:13px;color:var(--text);line-height:1.65;}
+.blist{display:flex;flex-direction:column;gap:6px;}
+.bitem{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text2);line-height:1.45;}
+.bdot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.warnitem{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+.warnitem:last-child{border-bottom:none;padding-bottom:0;}
+.warnicon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.warntitle{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.warndesc{font-size:11px;color:var(--text2);line-height:1.4;}
+.caseitem{padding:10px 0;border-bottom:1px solid var(--border);}
+.caseitem:last-child{border-bottom:none;padding-bottom:0;}
+.caseco{font-size:12px;font-weight:700;color:var(--teal2);margin-bottom:3px;}
+.casedesc{font-size:12px;color:var(--text2);line-height:1.45;}
+.caseres{display:inline-flex;align-items:center;gap:4px;margin-top:5px;
+  padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.nsitem{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+.nsitem:last-child{border-bottom:none;padding-bottom:0;}
+.nsnum{width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;
+  font-family:var(--serif);font-size:11px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nstitle{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.nsdesc{font-size:11px;color:var(--text2);line-height:1.4;}
+/* HISTORY */
+.hcard{background:var(--white);border-radius:10px;border:1px solid var(--border);
+  padding:14px 16px;margin:0 16px 10px;cursor:pointer;}
+.hctop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px;}
+.hcname{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--text);line-height:1.3;}
+.hcscore{font-family:var(--serif);font-size:22px;font-weight:700;flex-shrink:0;}
+.hcmeta{font-size:11px;color:var(--text3);}
+.hcbadge{display:inline-flex;align-items:center;gap:4px;margin-top:5px;
+  padding:3px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.hempty{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 20px;text-align:center;}
+.hetitle{font-family:var(--serif);font-size:18px;font-weight:700;color:var(--teal2);margin-bottom:8px;}
+.hesub{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:24px;}
+.hebtn{padding:12px 28px;background:var(--orange);border:none;border-radius:8px;
+  color:#fff;font-family:var(--serif);font-weight:700;font-size:14px;cursor:pointer;}
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--teal2) 0%,var(--teal) 100%);
+  margin:16px 16px 0;border-radius:14px;padding:22px 20px;position:relative;overflow:hidden;color:#fff;}
+.hero::before{content:'';position:absolute;right:-30px;top:-30px;
+  width:140px;height:140px;background:rgba(255,255,255,.05);border-radius:50%;}
+.herolbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:8px;}
+.herotitle{font-family:var(--serif);font-size:22px;font-weight:700;line-height:1.25;margin-bottom:10px;}
+.herotitle span{color:#7dd3d3;}
+.herosub{font-size:12px;color:rgba(255,255,255,.7);line-height:1.55;}
+.section{padding:16px 16px 0;}
+.sectitle{font-family:var(--serif);font-size:16px;font-weight:700;color:var(--teal2);margin-bottom:10px;}
+.howlist{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:14px;}
+.howitem{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);}
+.howitem:last-child{border-bottom:none;padding-bottom:0;}
+.hownum{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;
+  font-family:var(--serif);font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.howtitle{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.howdesc{font-size:11px;color:var(--text2);line-height:1.4;}
+.infobox{background:#e8f5f5;border:1px solid #b0d8d8;border-radius:10px;padding:14px;margin:12px 16px 0;
+  font-size:12px;color:var(--teal2);line-height:1.6;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div>
+    <div class="hw">СИБУР</div>
+    <div class="ht">Партнёры для роста</div>
+  </div>
+  <button class="hbtn" onclick="go('submit')">+ Идея</button>
+</header>
+
+<div class="pages">
+
+  <!-- HOME -->
+  <div class="page active" id="p-home" style="padding-bottom:24px;">
+    <div class="hero">
+      <div class="herolbl">Глубокий ИИ-анализ</div>
+      <div class="herotitle"><span>Реальная</span> оценка идей</div>
+      <div class="herosub">Цепочка из 5 независимых анализов. Каждый — отдельный запрос к ИИ с конкретными данными о СИБУР, рынке и мировых аналогах.</div>
+    </div>
+    <div class="section">
+      <div class="sectitle">Как работает анализ</div>
+      <div class="howlist">
+        <div class="howitem">
+          <div class="hownum">1</div>
+          <div><div class="howtitle">Контекст СИБУР</div>
+          <div class="howdesc">ИИ изучает специфику компании: продукты, мощности, рынки, стратегию. Оценивает, вписывается ли идея в реальность СИБУР.</div></div>
+        </div>
+        <div class="howitem">
+          <div class="hownum" style="background:var(--orange)">2</div>
+          <div><div class="howtitle">Рыночный анализ с цифрами</div>
+          <div class="howdesc">Объём рынка, темп роста, конкуренты, доля СИБУР. Реальные данные, а не «рынок большой».</div></div>
+        </div>
+        <div class="howitem">
+          <div class="hownum" style="background:var(--teal2)">3</div>
+          <div><div class="howtitle">Мировые аналоги</div>
+          <div class="howdesc">Кто уже делает похожее? BASF, Dow, LyondellBasell — что получилось, что нет и почему.</div></div>
+        </div>
+        <div class="howitem">
+          <div class="hownum" style="background:var(--yellow)">4</div>
+          <div><div class="howtitle">Финансовая оценка</div>
+          <div class="howdesc">CAPEX, OPEX, срок окупаемости, стоимость замены текущего процесса. Честные числа.</div></div>
+        </div>
+        <div class="howitem">
+          <div class="hownum" style="background:var(--green)">5</div>
+          <div><div class="howtitle">Итоговый вердикт</div>
+          <div class="howdesc">На основе 4 анализов — обоснованная оценка 0–100. Слабая идея получит низкий балл.</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px;">
+      <button class="btnmain" onclick="go('submit')" style="margin:0;">Подать идею на анализ</button>
+    </div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="page" id="p-submit">
+    <div class="pad">
+      <div style="padding:4px 0 14px;">
+        <div class="ptitle">Подать идею</div>
+        <div class="psub">Чем подробнее описание — тем точнее анализ.</div>
+      </div>
+      <div class="fblock">
+        <div class="fgroup">
+          <label class="flabel">Название идеи</label>
+          <input class="finput" id="f-title" placeholder="Например: Замена катализатора Pd на Fe в реакторе R-201"/>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Описание — чем подробнее, тем лучше</label>
+          <textarea class="ftextarea" id="f-desc" placeholder="Какая сейчас проблема? Что предлагаете изменить? Где именно? Какой эффект ожидаете?"></textarea>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Категория</label>
+          <select class="fselect" id="f-cat">
+            <option value="">Выберите...</option>
+            <option>Технологии производства</option>
+            <option>Оптимизация процессов</option>
+            <option>Новые продукты и рынки</option>
+            <option>Безопасность</option>
+            <option>Экология и устойчивое развитие</option>
+            <option>Цифровизация и автоматизация</option>
+            <option>Снижение затрат</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Горизонт появления рынка</label>
+          <div class="hgrid">
+            <div class="hbtn2 sel" id="h1" onclick="selH('h1','Рынок существует сейчас')">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="display:block;margin:0 auto">
+                <circle cx="9" cy="9" r="7.5" stroke="#1a7070" stroke-width="1.4" fill="none"/>
+                <path d="M6 9l2 2 4-4" stroke="#1a7070" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="hlbl">Рынок есть</div>
+            </div>
+            <div class="hbtn2" id="h2" onclick="selH('h2','Рынок появится через 1–2 года')">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="display:block;margin:0 auto">
+                <path d="M2 13l4-5 3 3 6-8" stroke="#1a7070" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="hlbl">1–2 года</div>
+            </div>
+            <div class="hbtn2" id="h3" onclick="selH('h3','Рынок появится через 3–5 лет')">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="display:block;margin:0 auto">
+                <circle cx="9" cy="9" r="2" fill="#1a7070"/>
+                <path d="M9 3v2M9 13v2M15 9h-2M5 9H3" stroke="#1a7070" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              <div class="hlbl">3–5 лет</div>
+            </div>
+          </div>
+        </div>
+        <div class="fgroup fgrid">
+          <div>
+            <label class="flabel">Подразделение</label>
+            <input class="finput" id="f-dept" placeholder="Цех / отдел"/>
+          </div>
+          <div>
+            <label class="flabel">Имя</label>
+            <input class="finput" id="f-name" placeholder="Фамилия Имя"/>
+          </div>
+        </div>
+      </div>
+      <div id="debug-box" style="font-size:10px;color:red;word-break:break-all;padding:6px;background:#fff3f3;border-radius:6px;margin-bottom:8px;display:none"></div>
+      <button class="btnmain" id="btn-sub" onclick="submitIdea()">Запустить глубокий анализ</button>
+      <div style="font-size:11px;color:var(--text3);text-align:center;padding-bottom:8px;line-height:1.5;">
+        5 последовательных ИИ-запросов · анализ займёт 2–5 минут
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div class="page" id="p-report"><div id="report-content" style="padding-bottom:20px;"></div></div>
+
+  <!-- HISTORY -->
+  <div class="page" id="p-history">
+    <div style="padding:16px 16px 8px;"><div class="ptitle">История идей</div></div>
+    <div id="hist-list">
+      <div class="hempty">
+        <svg width="56" height="56" viewBox="0 0 56 56" fill="none" style="margin-bottom:14px">
+          <circle cx="28" cy="28" r="26" stroke="#e0e0e0" stroke-width="2" fill="none"/>
+          <path d="M18 28h20M28 18v20" stroke="#bbb" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div class="hetitle">Идей пока нет</div>
+        <div class="hesub">Подайте первую идею — ИИ проведёт 5-этапный анализ</div>
+        <button class="hebtn" onclick="go('submit')">Подать идею</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LOADING -->
+<div id="ls">
+  <div class="lstop">
+    <div class="lslogo">СИБУР</div>
+    <div class="lsname" id="ls-idea-title">Анализ...</div>
+    <div class="lsphase" id="ls-phase">Подготовка</div>
+    <div class="pbg"><div class="pfill" id="prog-fill"></div></div>
+    <div class="plbl" id="prog-label">0 / 7 этапов завершено</div>
+  </div>
+  <div class="lschain">
+    <div class="ctitle">Цепочка анализа</div>
+    <div class="cstep waiting" id="cs1">
+      <div class="cshead">
+        <div class="csicon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M4.5 7h5M7 4.5v5" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="csname">Контекст СИБУР</div><div class="csdesc">Анализ специфики компании и соответствия идеи</div></div>
+      </div>
+      <div class="csresult" id="cr1"></div>
+    </div>
+    <div class="cstep waiting" id="cs2">
+      <div class="cshead">
+        <div class="csicon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10l2.5-3 2 2 4-5.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="csname">Рыночный анализ</div><div class="csdesc">Объём, конкуренты, тренды с цифрами</div></div>
+      </div>
+      <div class="csresult" id="cr2"></div>
+    </div>
+    <div class="cstep waiting" id="cs3">
+      <div class="cshead">
+        <div class="csicon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="4" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M7 4.5v3l1.5 1" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="csname">Мировые аналоги</div><div class="csdesc">BASF, Dow, LyondellBasell — реальный опыт</div></div>
+      </div>
+      <div class="csresult" id="cr3"></div>
+    </div>
+    <div class="cstep waiting" id="cs4">
+      <div class="cshead">
+        <div class="csicon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2" width="10" height="10" rx="1.5" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M4 7h6M4 9.5h4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="csname">Финансовая оценка</div><div class="csdesc">CAPEX, OPEX, ROI, стоимость перехода</div></div>
+      </div>
+      <div class="csresult" id="cr4"></div>
+    </div>
+    <div class="cstep waiting" id="cs5">
+      <div class="cshead">
+        <div class="csicon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h2l1.5-3L7 10l1.5-4L10 7h2" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="csname">Господдержка</div><div class="csdesc">Субсидии, льготы, гранты, программы РФ</div></div>
+      </div>
+      <div class="csresult" id="cr5"></div>
+    </div>
+    <div class="cstep waiting" id="cs6">
+      <div class="cshead">
+        <div class="csicon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="3" width="10" height="8" rx="1" stroke="#fff" stroke-width="1.4" fill="none"/><path d="M4 6h6M4 8.5h4" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="csname">Законодательство и ГОСТы</div><div class="csdesc">Регуляторные ограничения, техрегламенты</div></div>
+      </div>
+      <div class="csresult" id="cr6"></div>
+    </div>
+    <div class="cstep waiting" id="cs7">
+      <div class="cshead">
+        <div class="csicon">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 9l2.5-2.5 2 2 5-5.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><div class="csname">Итоговый вердикт</div><div class="csdesc">Оценка 0–100 на основе всех 7 факторов</div></div>
+      </div>
+      <div class="csresult" id="cr7"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nb active" id="nav-home" onclick="go('home')">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <path d="M3 9.5L11 3l8 6.5V19a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5Z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/>
+      <path d="M8 20v-7h6v7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+    Главная
+  </button>
+  <button class="nb" id="nav-submit" onclick="go('submit')">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <circle cx="11" cy="11" r="8.5" stroke="currentColor" stroke-width="1.6" fill="none"/>
+      <path d="M11 7v8M7 11h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    Идея
+  </button>
+  <button class="nb" id="nav-report" onclick="go('report')" style="display:none">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <rect x="4" y="3" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.6" fill="none"/>
+      <path d="M8 8h6M8 12h6M8 16h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    Отчёт
+  </button>
+  <button class="nb" id="nav-history" onclick="go('history')">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+      <circle cx="11" cy="11" r="8.5" stroke="currentColor" stroke-width="1.6" fill="none"/>
+      <path d="M11 7v4l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    История
+  </button>
+</nav>
+
+<script>
+var selHorizon = 'Рынок существует сейчас';
+var ideas = [];
+var sortMode = 'score';
+
+function go(id) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nb').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('p-' + id).classList.add('active');
+  var nb = document.getElementById('nav-' + id);
+  if (nb) nb.classList.add('active');
+  document.querySelector('.pages').scrollTop = 0;
+}
+
+function selH(id, lbl) {
+  ['h1','h2','h3'].forEach(function(h){
+    document.getElementById(h).classList.toggle('sel', h === id);
+  });
+  selHorizon = lbl;
+}
+
+function setStep(n, state, resultText) {
+  var cs = document.getElementById('cs' + n);
+  cs.className = 'cstep ' + state;
+  if (resultText) {
+    document.getElementById('cr' + n).textContent = resultText;
+  }
+  var done = state === 'done' ? n : n - 1;
+  document.getElementById('prog-fill').style.width = (done / 7 * 100) + '%';
+  document.getElementById('prog-label').textContent = done + ' / 7 этапов завершено';
+}
+
+function scoreCol(s) {
+  if (s >= 7) return 'var(--green)';
+  if (s >= 5) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function riskCol(s) {
+  if (s <= 3) return 'var(--green)';
+  if (s <= 6) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function safeStr(v) {
+  return (v || '').toString().replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ── ЕДИНЫЙ АНАЛИЗ (один запрос) ──
+async function runAnalysis(idea) {
+  var prompt = 'Ты эксперт-аналитик инновационных проектов нефтехимической компании СИБУР.\n\n'
+    + 'СИБУР — крупнейший нефтехимический холдинг России:\n'
+    + '- Продукты: полиолефины (ЛПЭНП, ПЭВП, ПП), каучуки (СКИ, СКЭПТ, СКД), ПЭТФ, метанол\n'
+    + '- Предприятия: ЗапСибНефтехим (Тобольск), Нижнекамскнефтехим, РусВинил, БИАКСПЛЕН\n'
+    + '- Выручка ~700 млрд руб/год. Приоритеты: импортозамещение, цифровизация, ESG\n\n'
+    + 'ИДЕЯ ДЛЯ АНАЛИЗА:\n'
+    + 'Название: ' + idea.title + '\n'
+    + 'Описание: ' + idea.desc + '\n'
+    + 'Категория: ' + (idea.cat || 'не указана') + '\n'
+    + 'Горизонт рынка: ' + idea.horizon + '\n'
+    + (idea.dept ? 'Подразделение: ' + idea.dept + '\n' : '')
+    + '\nПроведи ЧЕСТНЫЙ и КРИТИЧНЫЙ анализ по 7 факторам. Если идея слабая — так и скажи с конкретным обоснованием. Не приукрашивай. Слабые идеи получают 10–35 баллов, средние 35–60, сильные 60–85.\n\n'
+    + 'Верни ТОЛЬКО валидный JSON. Никакого текста до или после. Никаких markdown-блоков.\n'
+    + 'ВАЖНО: все текстовые значения — максимум 1-2 предложения, не длиннее. Это критично чтобы ответ не обрезался.\n\n'
+    + '{"s1":{"fit_score":7,"fit_verdict":"Хорошо вписывается","why_good":"1 предложение","why_bad":"1 предложение","relevant_assets":["актив1","актив2"],"strategic_fit":"1-2 предложения","sibur_context":"1-2 предложения"},'
+    + '"s2":{"market_score":6,"market_size":"$X млрд","growth_rate":"X% в год","key_competitors":["к1","к2","к3"],"why_good":"1 предложение","why_bad":"1 предложение","horizon_reality":"1 предложение","market_summary":"1-2 предложения"},'
+    + '"s3":{"tech_score":6,"trl_level":"TRL X","cases":[{"company":"Название","country":"Страна","what_did":"1 предложение","when":"год","result":"Успешно","outcome":"1 предложение","lesson":"1 предложение"},{"company":"Название2","country":"Страна","what_did":"1 предложение","when":"год","result":"Неудачно","outcome":"1 предложение","lesson":"1 предложение"}],"why_good":"1 предложение","why_bad":"1 предложение","tech_barriers":["б1","б2"],"tech_summary":"1-2 предложения"},'
+    + '"s4":{"risk_score":5,"capex_estimate":"X–Y млрд руб","opex_change":"X%","payback_period":"X лет","transition_cost":"Средняя","transition_detail":"1 предложение","why_good":"1 предложение","why_bad":"1 предложение","pitfalls":[{"title":"н1","desc":"1 предложение","severity":"Высокая"},{"title":"н2","desc":"1 предложение","severity":"Средняя"},{"title":"н3","desc":"1 предложение","severity":"Низкая"}],"finance_summary":"1-2 предложения"},'
+    + '"s6":{"support_score":5,"programs":["Программа 1 — условия","Программа 2 — условия"],"grants":["Грант 1","Грант 2"],"tax_benefits":["Льгота 1","Льгота 2"],"why_good":"1 предложение","why_bad":"1 предложение","support_summary":"1-2 предложения"},'
+    + '"s7":{"regulation_score":5,"gosts":["ГОСТ/ТР 1 — суть","ГОСТ/ТР 2 — суть"],"barriers":["барьер1","барьер2"],"risks":["риск1","риск2"],"why_good":"1 предложение","why_bad":"1 предложение","regulation_summary":"1-2 предложения"},'
+    + '"s5":{"priority_score":58,"priority_band":"Средний","honest_summary":"2-3 предложения","main_strength":"1 предложение","main_weakness":"1 предложение","recommendation":"Требует доработки","verdict_reason":"1-2 предложения","next_steps":[{"title":"Шаг 1","desc":"1 предложение"},{"title":"Шаг 2","desc":"1 предложение"},{"title":"Шаг 3","desc":"1 предложение"}]}}';
+
+  var resp;
+  try {
+    resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 8000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+  } catch(e) { throw new Error('Сеть недоступна: ' + e.message); }
+
+  var data;
+  try { data = await resp.json(); } catch(e) { throw new Error('Ошибка чтения ответа'); }
+  if (data.error) throw new Error('API: ' + (data.error.message || JSON.stringify(data.error).substring(0, 120)));
+
+  var raw = '';
+  for (var i = 0; i < (data.content || []).length; i++) {
+    if (data.content[i].type === 'text') raw += data.content[i].text;
+  }
+
+  var first = raw.indexOf('{');
+  var last  = raw.lastIndexOf('}');
+  if (first === -1) throw new Error('Ответ не содержит JSON. Попробуйте ещё раз.');
+
+  // Если JSON обрезан — пробуем закрыть незакрытые скобки
+  var jsonStr = last !== -1 ? raw.slice(first, last + 1) : raw.slice(first);
+  jsonStr = jsonStr.replace(/,\s*([}\]])/g, '$1');
+
+  // Подсчёт незакрытых скобок и авторемонт
+  var open = 0;
+  for (var ci = 0; ci < jsonStr.length; ci++) {
+    if (jsonStr[ci] === '{') open++;
+    else if (jsonStr[ci] === '}') open--;
+  }
+  // Обрезаем на последней полной строке и закрываем
+  if (open > 0) {
+    var lastComma = jsonStr.lastIndexOf(',"');
+    if (lastComma > 0) jsonStr = jsonStr.slice(0, lastComma);
+    for (var oi = 0; oi < open + 1; oi++) jsonStr += '}';
+  }
+
+  try { return JSON.parse(jsonStr); }
+  catch(e) { throw new Error('Ошибка разбора ответа: ' + e.message + '. Попробуйте ещё раз.'); }
+}
+
+// ── SUBMIT ──
+async function submitIdea() {
+  var title = document.getElementById('f-title').value.trim();
+  var desc  = document.getElementById('f-desc').value.trim();
+  var cat   = document.getElementById('f-cat').value;
+  var dept  = (document.getElementById('f-dept') || {}).value || '';
+  if (!title) { document.getElementById('f-title').focus(); return; }
+  if (!desc)  { document.getElementById('f-desc').focus();  return; }
+
+  var btn = document.getElementById('btn-sub');
+  btn.disabled = true;
+
+  var idea = { title: title, desc: desc, cat: cat, dept: dept.trim(), horizon: selHorizon, date: new Date() };
+
+  var ls = document.getElementById('ls');
+  ls.style.display = 'flex';
+  ls.scrollTop = 0;
+  document.getElementById('ls-idea-title').textContent = '"' + title + '"';
+  document.getElementById('ls-phase').textContent = 'Запуск анализа...';
+  document.getElementById('prog-fill').style.width = '0%';
+  document.getElementById('prog-label').textContent = '0 / 7 этапов завершено';
+  for (var si = 1; si <= 7; si++) {
+    document.getElementById('cs' + si).className = 'cstep waiting';
+    document.getElementById('cr' + si).textContent = '';
+  }
+
+  // Анимируем шаги пока идёт запрос
+  var stepDelays = [0, 4000, 9000, 14000, 20000, 26000, 32000];
+  var stepTimers = [];
+  stepDelays.forEach(function(d, i) {
+    var t = setTimeout(function() {
+      if (i > 0) setStep(i, 'done', '');
+      if (i < 7) setStep(i + 1, 'running', '');
+    }, d);
+    stepTimers.push(t);
+  });
+
+  try {
+    var R = await runAnalysis(idea);
+    stepTimers.forEach(function(t){ clearTimeout(t); });
+
+    // Завершаем все шаги с реальными данными
+    setStep(1, 'done', ((R.s1||{}).fit_verdict||'') + ' — ' + ((R.s1||{}).sibur_context||'').substring(0,60) + '...');
+    setStep(2, 'done', 'Рынок: ' + ((R.s2||{}).market_size||'—') + ' · рост ' + ((R.s2||{}).growth_rate||'—'));
+    var c0 = ((R.s3||{}).cases||[])[0];
+    setStep(3, 'done', c0 ? c0.company + ' (' + c0.result + '): ' + (c0.lesson||'').substring(0,45) : 'Аналоги проанализированы');
+    setStep(4, 'done', 'CAPEX: ' + ((R.s4||{}).capex_estimate||'—') + ' · Окупаемость: ' + ((R.s4||{}).payback_period||'—'));
+    setStep(5, 'done', ((R.s6||{}).support_summary||'Господдержка проанализирована').substring(0,70));
+    setStep(6, 'done', ((R.s7||{}).regulation_summary||'Регуляторика проанализирована').substring(0,70));
+    setStep(7, 'done', ((R.s5||{}).recommendation||'') + ' · Приоритет: ' + ((R.s5||{}).priority_score||'—') + '/100');
+
+    document.getElementById('prog-fill').style.width = '100%';
+    document.getElementById('prog-label').textContent = '7 / 7 этапов завершено';
+    document.getElementById('ls-phase').textContent = 'Анализ завершён!';
+
+    await new Promise(function(r){ setTimeout(r, 800); });
+    ls.style.display = 'none';
+
+    ideas.unshift({ idea: idea, results: R });
+    renderReport(R, idea);
+    document.getElementById('nav-report').style.display = 'flex';
+    go('report')
+
+    renderHistory();
+
+  } catch(e) {
+    stepTimers.forEach(function(t){ clearTimeout(t); });
+    ls.style.display = 'none';
+    showError(e.message);
+  }
+
+  btn.disabled = false;
+}
+
+function showError(msg) {
+  var el = document.getElementById('report-content');
+  el.innerHTML = '<div style="padding:20px 16px;">'
+    + '<div style="background:var(--rbg);border:1.5px solid var(--red);border-radius:12px;padding:20px;">'
+    + '<div style="font-family:var(--serif);font-size:16px;font-weight:700;color:var(--red);margin-bottom:8px;">Ошибка анализа</div>'
+    + '<div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px;">' + safeStr(msg) + '</div>'
+    + '<div style="font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:16px;">Попробуйте ещё раз. Если ошибка повторяется — опишите идею подробнее.</div>'
+    + '<button onclick="go(\'submit\')" style="padding:12px 20px;background:var(--orange);border:none;border-radius:8px;color:#fff;font-family:var(--serif);font-weight:700;font-size:14px;cursor:pointer;">Попробовать снова</button>'
+    + '</div></div>';
+  document.getElementById('nav-report').style.display = 'flex';
+  go('report');
+}
+
+// ── RENDER REPORT ──
+function renderReport(R, idea) {
+  var s1 = R.s1 || {}, s2 = R.s2 || {}, s3 = R.s3 || {}, s4 = R.s4 || {}, s5 = R.s5 || {};
+
+  var ms = s2.market_score || 5;
+  var ts = s3.tech_score   || 5;
+  var rs = s4.risk_score   || 5;
+  var fs = s1.fit_score    || 5;
+  var ps = s5.priority_score || 50;
+  var pb = s5.priority_band || 'Средний';
+
+  var mc = scoreCol(ms), tc = scoreCol(ts), rc = riskCol(rs);
+  var pc = pb === 'Высокий' ? 'var(--green)' : pb === 'Средний' ? 'var(--yellow)' : 'var(--red)';
+  var pbg = pb === 'Высокий' ? 'var(--gbg)' : pb === 'Средний' ? 'var(--ybg)' : 'var(--rbg)';
+
+  var date = new Date(idea.date).toLocaleDateString('ru-RU', {day:'2-digit', month:'long', year:'numeric'});
+
+  var hcol = idea.horizon.indexOf('сейчас') !== -1
+    ? 'background:var(--gbg);color:var(--green)'
+    : idea.horizon.indexOf('1') !== -1
+    ? 'background:var(--ybg);color:var(--yellow)'
+    : 'background:#e8f5f5;color:var(--teal)';
+
+  var rec = s5.recommendation || '';
+  var recColor = rec.indexOf('пилот') !== -1 ? 'var(--green)' : rec.indexOf('Не рек') !== -1 ? 'var(--red)' : 'var(--yellow)';
+  var recBg    = rec.indexOf('пилот') !== -1 ? 'var(--gbg)'   : rec.indexOf('Не рек') !== -1 ? 'var(--rbg)' : 'var(--ybg)';
+
+  function reasonBlock(text, good) {
+    if (!text) return '';
+    var col = good ? 'var(--green)' : 'var(--red)';
+    var bg  = good ? 'var(--gbg)'   : 'var(--rbg)';
+    var sym = good ? '✓' : '✗';
+    return '<div style="background:' + bg + ';border-left:3px solid ' + col + ';border-radius:0 8px 8px 0;padding:9px 12px;margin:6px 0;font-size:12px;color:var(--text2);line-height:1.55">' + sym + ' ' + safeStr(text) + '</div>';
+  }
+
+  // Cases
+  var casesHtml = '';
+  var cases = s3.cases || [];
+  for (var ci = 0; ci < cases.length; ci++) {
+    var c = cases[ci];
+    var cres = c.result || '';
+    var crc = cres === 'Успешно' ? 'var(--green)' : cres.indexOf('астично') !== -1 ? 'var(--yellow)' : 'var(--red)';
+    var crb = cres === 'Успешно' ? 'var(--gbg)'   : cres.indexOf('астично') !== -1 ? 'var(--ybg)'   : 'var(--rbg)';
+    var sym = cres === 'Успешно' ? '✓' : cres.indexOf('астично') !== -1 ? '◎' : '✕';
+    casesHtml += '<div class="caseitem">'
+      + '<div class="caseco">' + safeStr(c.company) + ' <span style="font-weight:400;color:var(--text3)">' + safeStr(c.country) + ' · ' + safeStr(c.when) + '</span></div>'
+      + '<div class="casedesc">' + safeStr(c.what_did) + '</div>'
+      + '<div class="casedesc" style="margin-top:4px;color:var(--text)">' + safeStr(c.outcome) + '</div>'
+      + '<div class="casedesc" style="margin-top:4px;font-style:italic;color:var(--teal)">Урок: ' + safeStr(c.lesson) + '</div>'
+      + '<span class="caseres" style="background:' + crb + ';color:' + crc + '">' + sym + ' ' + safeStr(cres) + '</span>'
+      + '</div>';
+  }
+
+  // Pitfalls
+  var pfHtml = '';
+  var pitfalls = s4.pitfalls || [];
+  for (var pi = 0; pi < pitfalls.length; pi++) {
+    var p = pitfalls[pi];
+    var psev = p.severity || 'Средняя';
+    var psc = psev === 'Высокая' ? 'var(--red)' : psev === 'Средняя' ? 'var(--yellow)' : 'var(--teal)';
+    var psb = psev === 'Высокая' ? 'var(--rbg)' : psev === 'Средняя' ? 'var(--ybg)' : '#e8f5f5';
+    pfHtml += '<div class="warnitem">'
+      + '<div class="warnicon" style="background:' + psb + '">'
+      + '<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 2L12 11H1L6.5 2Z" stroke="' + psc + '" stroke-width="1.3" fill="none" stroke-linejoin="round"/><path d="M6.5 6v2.5" stroke="' + psc + '" stroke-width="1.2" stroke-linecap="round"/><circle cx="6.5" cy="10" r=".6" fill="' + psc + '"/></svg>'
+      + '</div>'
+      + '<div><div class="warntitle">' + safeStr(p.title)
+      + ' <span style="font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:' + psb + ';color:' + psc + '">' + safeStr(psev) + '</span></div>'
+      + '<div class="warndesc">' + safeStr(p.desc) + '</div></div>'
+      + '</div>';
+  }
+
+  function makeBullets(arr, color) {
+    if (!arr || !arr.length) return '';
+    var h = '';
+    for (var i = 0; i < arr.length; i++) {
+      h += '<div class="bitem"><div class="bdot" style="background:' + color + '"></div>' + safeStr(arr[i]) + '</div>';
+    }
+    return h;
+  }
+
+  var assetsHtml = '';
+  var assets = s1.relevant_assets || [];
+  for (var ai = 0; ai < assets.length; ai++) {
+    assetsHtml += '<span style="display:inline-flex;padding:3px 8px;background:#e8f5f5;color:var(--teal);border-radius:4px;font-size:11px;font-weight:600;margin:2px;">' + safeStr(assets[ai]) + '</span>';
+  }
+
+  var nsHtml = '';
+  var ns = s5.next_steps || [];
+  for (var ni = 0; ni < ns.length; ni++) {
+    nsHtml += '<div class="nsitem">'
+      + '<div class="nsnum">' + (ni + 1) + '</div>'
+      + '<div><div class="nstitle">' + safeStr(ns[ni].title) + '</div>'
+      + '<div class="nsdesc">' + safeStr(ns[ni].desc) + '</div></div>'
+      + '</div>';
+  }
+
+  var finGrid = '';
+  if (s4.capex_estimate) finGrid += '<div style="background:var(--bg);border-radius:7px;padding:8px"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">CAPEX</div><div style="font-size:12px;font-weight:700;color:var(--text)">' + safeStr(s4.capex_estimate) + '</div></div>';
+  if (s4.payback_period) finGrid += '<div style="background:var(--bg);border-radius:7px;padding:8px"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">Окупаемость</div><div style="font-size:12px;font-weight:700;color:var(--text)">' + safeStr(s4.payback_period) + '</div></div>';
+  if (s4.opex_change) finGrid += '<div style="background:var(--bg);border-radius:7px;padding:8px"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">OPEX</div><div style="font-size:12px;font-weight:700;color:var(--text)">' + safeStr(s4.opex_change) + '</div></div>';
+  var tcol = (s4.transition_cost === 'Высокая' || s4.transition_cost === 'Очень высокая') ? 'var(--red)' : 'var(--yellow)';
+  if (s4.transition_cost) finGrid += '<div style="background:var(--bg);border-radius:7px;padding:8px"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">Переход</div><div style="font-size:12px;font-weight:700;color:' + tcol + '">' + safeStr(s4.transition_cost) + '</div></div>';
+
+  var mktStats = '';
+  if (s2.market_size) mktStats += '<div style="background:var(--bg);border-radius:7px;padding:8px;text-align:center"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">Объём рынка</div><div style="font-size:13px;font-weight:700;color:var(--teal2)">' + safeStr(s2.market_size) + '</div></div>';
+  if (s2.growth_rate) mktStats += '<div style="background:var(--bg);border-radius:7px;padding:8px;text-align:center"><div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">Рост/год</div><div style="font-size:13px;font-weight:700;color:var(--green)">' + safeStr(s2.growth_rate) + '</div></div>';
+
+  var html = '';
+  html += '<div class="rhero">';
+  html += '<div class="reyebrow">Глубокий анализ · 5 этапов · ' + date + '</div>';
+  html += '<div class="rtitle">' + safeStr(idea.title) + '</div>';
+  html += '<div class="rmeta">' + safeStr(idea.cat || '—') + ' · ' + safeStr(idea.dept || '') + '</div>';
+  html += '</div>';
+  html += '<div class="rbody">';
+
+  // Scores
+  html += '<div class="srow">';
+  html += '<div class="sc"><div class="sclbl">Рынок</div><div class="scval" style="color:' + mc + '">' + ms + '</div><div class="scbarbg"><div class="scbar" style="width:' + (ms*10) + '%;background:' + mc + '"></div></div><div class="scword" style="color:' + mc + '">' + (ms>=7?'Высокий':ms>=5?'Средний':'Низкий') + '</div></div>';
+  html += '<div class="sc"><div class="sclbl">Технол.</div><div class="scval" style="color:' + tc + '">' + ts + '</div><div class="scbarbg"><div class="scbar" style="width:' + (ts*10) + '%;background:' + tc + '"></div></div><div class="scword" style="color:' + tc + '">' + (ts>=7?'Высокая':ts>=5?'Средняя':'Низкая') + '</div></div>';
+  html += '<div class="sc"><div class="sclbl">Риск</div><div class="scval" style="color:' + rc + '">' + rs + '</div><div class="scbarbg"><div class="scbar" style="width:' + (rs*10) + '%;background:' + rc + '"></div></div><div class="scword" style="color:' + rc + '">' + (rs<=3?'Низкий':rs<=6?'Средний':'Высокий') + '</div></div>';
+  html += '</div>';
+
+  // Priority
+  html += '<div class="priband" style="background:' + pbg + ';border:1.5px solid ' + pc + ';">';
+  html += '<div style="flex-shrink:0"><div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:' + pc + ';margin-bottom:2px">Итоговая оценка</div>';
+  html += '<div class="prival" style="color:' + pc + '">' + ps + ' / 100</div>';
+  html += '<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:' + recBg + ';color:' + recColor + ';font-size:11px;font-weight:700;">' + safeStr(rec) + '</span></div>';
+  if (s5.verdict_reason) html += '<div style="flex:1;font-size:12px;color:var(--text2);line-height:1.5;margin-left:12px">' + safeStr(s5.verdict_reason) + '</div>';
+  html += '</div>';
+
+  // Honest summary
+  html += '<div class="rcard">';
+  html += '<div class="rcardtitle">Честный итог</div>';
+  html += '<div class="rcardbody" style="margin-bottom:10px">' + safeStr(s5.honest_summary || '') + '</div>';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">';
+  html += '<div style="background:var(--gbg);border-radius:8px;padding:10px;"><div style="font-size:10px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Сильная сторона</div><div style="font-size:11px;color:var(--text2);line-height:1.4">' + safeStr(s5.main_strength || '—') + '</div></div>';
+  html += '<div style="background:var(--rbg);border-radius:8px;padding:10px;"><div style="font-size:10px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Слабое место</div><div style="font-size:11px;color:var(--text2);line-height:1.4">' + safeStr(s5.main_weakness || '—') + '</div></div>';
+  html += '</div></div>';
+
+  // SIBUR fit
+  html += '<div class="rcard">';
+  html += '<div class="rcardtitle">Соответствие СИБУР · <span style="color:' + scoreCol(fs) + '">' + fs + '/10</span></div>';
+  html += reasonBlock(s1.why_good, true);
+  html += reasonBlock(s1.why_bad, false);
+  html += '<div class="rcardbody" style="margin-top:8px;margin-bottom:8px">' + safeStr(s1.sibur_context || '') + '</div>';
+  html += '<div class="rcardbody" style="margin-bottom:8px">' + safeStr(s1.strategic_fit || '') + '</div>';
+  if (assetsHtml) html += '<div style="margin-top:6px">' + assetsHtml + '</div>';
+  html += '</div>';
+
+  // Market
+  html += '<div class="rcard">';
+  html += '<div class="rcardtitle">Рыночный потенциал · <span style="color:' + mc + '">' + ms + '/10</span></div>';
+  if (mktStats) html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' + mktStats + '</div>';
+  html += reasonBlock(s2.why_good, true);
+  html += reasonBlock(s2.why_bad, false);
+  html += '<div class="rcardbody" style="margin-top:8px;margin-bottom:8px">' + safeStr(s2.market_summary || '') + '</div>';
+  var compBullets = makeBullets(s2.key_competitors, 'var(--text3)');
+  if (compBullets) html += '<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Конкуренты</div><div class="blist">' + compBullets + '</div>';
+  html += '<div style="margin-top:6px;font-size:12px;color:var(--text2);font-style:italic">' + safeStr(s2.horizon_reality || '') + '</div>';
+  html += '</div>';
+
+  // Tech
+  html += '<div class="rcard">';
+  html += '<div class="rcardtitle">Технологическая готовность · <span style="color:' + tc + '">' + ts + '/10</span></div>';
+  if (s3.trl_level) html += '<div style="display:inline-block;padding:3px 10px;background:#e8f5f5;color:var(--teal);border-radius:4px;font-size:11px;font-weight:700;margin-bottom:8px">' + safeStr(s3.trl_level) + '</div>';
+  html += reasonBlock(s3.why_good, true);
+  html += reasonBlock(s3.why_bad, false);
+  html += '<div class="rcardbody" style="margin-top:8px;margin-bottom:8px">' + safeStr(s3.tech_summary || '') + '</div>';
+  var barrBullets = makeBullets(s3.tech_barriers, 'var(--yellow)');
+  if (barrBullets) html += '<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Технологические барьеры</div><div class="blist">' + barrBullets + '</div>';
+  html += '</div>';
+
+  // Cases
+  if (casesHtml) { html += '<div class="rcard"><div class="rcardtitle">Мировые аналоги</div>' + casesHtml + '</div>'; }
+
+  // Finance
+  html += '<div class="rcard">';
+  html += '<div class="rcardtitle">Финансовая оценка</div>';
+  if (finGrid) html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">' + finGrid + '</div>';
+  html += reasonBlock(s4.why_good, true);
+  html += reasonBlock(s4.why_bad, false);
+  if (s4.transition_detail) html += '<div class="rcardbody" style="margin-top:8px;margin-bottom:8px">' + safeStr(s4.transition_detail) + '</div>';
+  html += '<div class="rcardbody">' + safeStr(s4.finance_summary || '') + '</div>';
+  html += '</div>';
+
+  // Pitfalls
+  if (pfHtml) { html += '<div class="rcard"><div class="rcardtitle">Подводные камни</div>' + pfHtml + '</div>'; }
+
+  // Господдержка (s6)
+  var s6 = R.s6 || {};
+  var ss = s6.support_score || 5;
+  var sc6 = scoreCol(ss);
+  html += '<div class="rcard">';
+  html += '<div class="rcardtitle">Государственная поддержка · <span style="color:' + sc6 + '">' + ss + '/10</span></div>';
+  html += reasonBlock(s6.why_good, true);
+  html += reasonBlock(s6.why_bad, false);
+  html += '<div class="rcardbody" style="margin-top:8px;margin-bottom:10px">' + safeStr(s6.support_summary || '') + '</div>';
+  if ((s6.programs||[]).length) {
+    html += '<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Программы и субсидии</div>';
+    html += '<div class="blist">' + makeBullets(s6.programs, 'var(--green)') + '</div>';
+  }
+  if ((s6.tax_benefits||[]).length) {
+    html += '<div style="font-size:11px;font-weight:700;color:var(--text2);margin:8px 0 6px;text-transform:uppercase;letter-spacing:.5px">Налоговые льготы</div>';
+    html += '<div class="blist">' + makeBullets(s6.tax_benefits, 'var(--teal)') + '</div>';
+  }
+  if ((s6.grants||[]).length) {
+    html += '<div style="font-size:11px;font-weight:700;color:var(--text2);margin:8px 0 6px;text-transform:uppercase;letter-spacing:.5px">Гранты</div>';
+    html += '<div class="blist">' + makeBullets(s6.grants, 'var(--yellow)') + '</div>';
+  }
+  html += '</div>';
+
+  // Законодательство и ГОСТы (s7)
+  var s7 = R.s7 || {};
+  var sr = s7.regulation_score || 5;
+  var sc7 = riskCol(sr); // инвертируем: высокий регуляторный риск = красный
+  html += '<div class="rcard">';
+  html += '<div class="rcardtitle">Законодательство и ГОСТы · <span style="color:' + sc7 + '">риск ' + sr + '/10</span></div>';
+  html += reasonBlock(s7.why_good, true);
+  html += reasonBlock(s7.why_bad, false);
+  html += '<div class="rcardbody" style="margin-top:8px;margin-bottom:10px">' + safeStr(s7.regulation_summary || '') + '</div>';
+  if ((s7.gosts||[]).length) {
+    html += '<div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Применимые ГОСТы и техрегламенты</div>';
+    html += '<div class="blist">' + makeBullets(s7.gosts, 'var(--yellow)') + '</div>';
+  }
+  if ((s7.barriers||[]).length) {
+    html += '<div style="font-size:11px;font-weight:700;color:var(--text2);margin:8px 0 6px;text-transform:uppercase;letter-spacing:.5px">Регуляторные барьеры</div>';
+    html += '<div class="blist">' + makeBullets(s7.barriers, 'var(--red)') + '</div>';
+  }
+  html += '</div>';
+
+  // Horizon
+  html += '<div class="rcard">';
+  html += '<div class="rcardtitle">Горизонт рынка</div>';
+  html += '<span style="display:inline-flex;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;' + hcol + ';margin-bottom:8px">' + safeStr(idea.horizon) + '</span>';
+  html += '</div>';
+
+  // Next steps
+  if (nsHtml) { html += '<div class="rcard"><div class="rcardtitle">Следующие шаги</div>' + nsHtml + '</div>'; }
+
+  html += '</div>'; // rbody
+
+  document.getElementById('report-content').innerHTML = html;
+}
+
+// ── HISTORY ──
+function renderHistory() {
+  var el = document.getElementById('hist-list');
+  if (!ideas.length) return;
+
+  // Sort
+  var sorted = ideas.slice().sort(function(a, b) {
+    var sa = (a.results.s5 || {}).priority_score || 0;
+    var sb = (b.results.s5 || {}).priority_score || 0;
+    return sb - sa;
+  });
+
+  // Group
+  var recList  = sorted.filter(function(x){ return ((x.results.s5||{}).recommendation||'').indexOf('пилот') !== -1; });
+  var midList  = sorted.filter(function(x){ return ((x.results.s5||{}).recommendation||'').indexOf('доработки') !== -1; });
+  var noList   = sorted.filter(function(x){ return ((x.results.s5||{}).recommendation||'').indexOf('Не') !== -1; });
+  var restList = sorted.filter(function(x){ return recList.indexOf(x)<0 && midList.indexOf(x)<0 && noList.indexOf(x)<0; });
+
+  function cardHtml(item) {
+    var idx = ideas.indexOf(item);
+    var s2 = item.results.s2 || {}, s5 = item.results.s5 || {};
+    var ps = s5.priority_score || 0;
+    var pb = s5.priority_band || 'Средний';
+    var pc = pb === 'Высокий' ? 'var(--green)' : pb === 'Средний' ? 'var(--yellow)' : 'var(--red)';
+    var pbg = pb === 'Высокий' ? 'var(--gbg)' : pb === 'Средний' ? 'var(--ybg)' : 'var(--rbg)';
+    var d = new Date(item.idea.date).toLocaleDateString('ru-RU', {day:'2-digit', month:'short'});
+    var rec = s5.recommendation || pb + ' приоритет';
+    var s6h = item.results.s6 || {}, s7h = item.results.s7 || {};
+    return '<div class="hcard" onclick="showFromHistory(' + idx + ')">'
+      + '<div class="hctop"><div class="hcname">' + safeStr(item.idea.title) + '</div>'
+      + '<div class="hcscore" style="color:' + pc + '">' + ps + '</div></div>'
+      + '<div class="hcmeta">' + safeStr(item.idea.cat || '—') + ' · ' + d + ' · Рынок: ' + (s2.market_score||'—') + '/10'
+      + (s6h.support_score ? ' · Господд.: ' + s6h.support_score + '/10' : '')
+      + (s7h.regulation_score ? ' · Рег.риск: ' + s7h.regulation_score + '/10' : '')
+      + '</div>'
+      + '<span class="hcbadge" style="background:' + pbg + ';color:' + pc + '">' + safeStr(rec) + '</span>'
+      + (s5.main_weakness ? '<div style="font-size:11px;color:var(--text3);margin-top:5px">⚠ ' + safeStr(s5.main_weakness) + '</div>' : '')
+      + '</div>';
+  }
+
+  function groupSection(list, color, label) {
+    if (!list.length) return '';
+    return '<div style="font-size:11px;font-weight:700;color:' + color + ';text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;padding:0 16px">' + label + '</div>'
+      + list.map(cardHtml).join('');
+  }
+
+  var html = groupSection(recList,  'var(--green)',  '✓ Рекомендуются к пилоту')
+           + groupSection([...midList, ...restList], 'var(--yellow)', '◎ Требуют доработки')
+           + groupSection(noList,   'var(--red)',    '✗ Не рекомендуются');
+
+  el.innerHTML = html || '<div style="padding:20px 16px;color:var(--text3);text-align:center">Нет идей</div>';
+}
+
+function showFromHistory(i) {
+  var item = ideas[i];
+  renderReport(item.results, item.idea);
+  document.getElementById('nav-report').style.display = 'flex';
+  go('report');
+}
+
+function resetForm() {
+  ['f-title','f-desc','f-dept','f-name'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  var cat = document.getElementById('f-cat');
+  if (cat) cat.selectedIndex = 0;
+  selH('h1', 'Рынок существует сейчас');
+}
+</script>
+</body>
+</html>
